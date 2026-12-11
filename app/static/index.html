@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhận diện phương tiện</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 860px;
+      margin: 48px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 6px; }
+    .sub { color: #6b7280; margin: 0 0 28px; }
+    .drop {
+      display: block;
+      border: 1px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 36px;
+      text-align: center;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    .drop:hover { border-color: currentColor; }
+    input[type=file] { display: none; }
+    #statusEl { color: #6b7280; min-height: 1.5em; margin: 16px 0; }
+    canvas { max-width: 100%; border-radius: 10px; display: block; }
+    ul { padding-left: 20px; }
+    li { margin: 4px 0; }
+    footer { margin-top: 48px; color: #9ca3af; font-size: 0.9rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Nhận diện phương tiện</h1>
+  <p class="sub">Phát hiện xe máy, ô tô, xe buýt, xe tải và xe đạp bằng YOLOv8.</p>
+
+  <label class="drop">
+    Chọn ảnh JPEG hoặc PNG
+    <input id="file" type="file" accept="image/jpeg,image/png">
+  </label>
+
+  <p id="statusEl"></p>
+  <canvas id="canvas" hidden></canvas>
+  <ul id="list"></ul>
+
+  <footer>API: <a href="/docs">/docs</a></footer>
+
+  <script>
+    const LABELS = {
+      bicycle: "Xe đạp",
+      car: "Ô tô",
+      motorcycle: "Xe máy",
+      bus: "Xe buýt",
+      truck: "Xe tải",
+    };
+    const GREEN = "#16a34a";
+
+    const input = document.getElementById("file");
+    const statusEl = document.getElementById("statusEl");
+    const canvas = document.getElementById("canvas");
+    const list = document.getElementById("list");
+    const ctx = canvas.getContext("2d");
+
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      if (!file) return;
+
+      statusEl.textContent = "Đang xử lý...";
+      list.innerHTML = "";
+      canvas.hidden = true;
+
+      const form = new FormData();
+      form.append("file", file);
+
+      try {
+        const res = await fetch("/detect", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Có lỗi xảy ra");
+
+        await drawImage(file, data.detections);
+        statusEl.textContent = `Tìm thấy ${data.count} phương tiện`;
+        renderList(data.detections);
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+      input.value = "";
+    });
+
+    function drawImage(file, detections) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          ctx.drawImage(img, 0, 0);
+
+          const fontSize = Math.max(14, img.naturalWidth / 60);
+          const boxH = fontSize * 1.5;
+          ctx.font = `${fontSize}px system-ui, sans-serif`;
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = Math.max(2, img.naturalWidth / 300);
+          ctx.strokeStyle = GREEN;
+
+          for (const d of detections) {
+            const [x1, y1, x2, y2] = d.bbox;
+            ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+            const text = `${LABELS[d.label] || d.label} ${Math.round(d.confidence * 100)}%`;
+            const boxW = ctx.measureText(text).width + 12;
+            const top = Math.max(0, y1 - boxH);
+
+            ctx.fillStyle = GREEN;
+            ctx.fillRect(x1, top, boxW, boxH);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(text, x1 + 6, top + boxH / 2);
+          }
+
+          canvas.hidden = false;
+          URL.revokeObjectURL(img.src);
+          resolve();
+        };
+        img.onerror = () => reject(new Error("Không đọc được ảnh"));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function renderList(detections) {
+      for (const d of detections) {
+        const li = document.createElement("li");
+        const name = LABELS[d.label] || d.label;
+        li.textContent = `${name}: ${Math.round(d.confidence * 100)}%`;
+        list.appendChild(li);
+      }
+    }
+  </script>
+</body>
+</html>
