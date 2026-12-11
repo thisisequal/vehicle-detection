@@ -164,5 +164,5 @@ The model is the pretrained `yolov8n.pt` from Ultralytics, trained on COCO. This
 
 
 
-Bằng, AI student in Hanoi, Vietnam. \[GitHub](https://github.com/thisisequal)
+Bằng [GitHub](https://github.com/thisisequal)
 
