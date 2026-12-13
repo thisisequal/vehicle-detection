@@ -6,7 +6,7 @@ A FastAPI service and web demo that detects vehicles (bicycles, cars, motorcycle
 
 
 
-!\[Web demo](docs/demo\_web.png)
+![Web demo](docs/demo\_web.png)
 
 
 
@@ -66,7 +66,7 @@ On Windows PowerShell:
 
 python -m venv .venv
 
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 
 ```
 
@@ -112,99 +112,34 @@ Then open:
 
 \## API Example
 
-
-
 ```bash
-
-curl -X POST "http://127.0.0.1:8000/detect" \\
-
-&#x20; -H "accept: application/json" \\
-
-&#x20; -F "file=@street.jpg;type=image/jpeg"
-
+curl -X POST "http://127.0.0.1:8000/detect" -H "accept: application/json" -F "file=@street.jpg;type=image/jpeg"
 ```
-
-
 
 Response:
 
-
-
 ```json
-
-{
-
-&#x20; "count": 1,
-
-&#x20; "detections": \[
-
-&#x20;   {
-
-&#x20;     "label": "motorcycle",
-
-&#x20;     "confidence": 0.843,
-
-&#x20;     "bbox": \[105.2, 34.1, 846.1, 556.5]
-
-&#x20;   }
-
-&#x20; ]
-
-}
-
+{"count": 1, "detections": [{"label": "motorcycle", "confidence": 0.843, "bbox": [105.2, 34.1, 846.1, 556.5]}]}
 ```
 
-
-
-\## Running Tests
-
-
+## Running Tests
 
 ```bash
-
 pytest -q
-
 ```
 
+## Project Structure
 
+- `app/detector.py`: YOLOv8 wrapper and vehicle filtering
+- `app/main.py`: FastAPI routes
+- `app/static/index.html`: web demo
+- `tests/test_api.py`: API tests
+- `docs/demo_web.png`: screenshot
 
-\## Project Structure
+## Notes
 
+The model is the pretrained yolov8n.pt from Ultralytics, trained on COCO. This project does not include custom training. The next planned step is fine-tuning on a vehicle dataset and reporting mAP.
 
+## Author
 
-```
-
-app/
-
-&#x20; detector.py        YOLOv8 wrapper and vehicle filtering
-
-&#x20; main.py            FastAPI routes
-
-&#x20; static/index.html  Web demo
-
-tests/
-
-&#x20; test\_api.py        API tests
-
-docs/
-
-&#x20; demo\_web.png       Screenshot
-
-```
-
-
-
-\## Notes
-
-
-
-The model is the pretrained `yolov8n.pt` from Ultralytics, trained on COCO. This project does not include custom training. The next planned step is fine-tuning on a vehicle dataset and reporting mAP.
-
-
-
-\## Author
-
-
-
-\[thisisequal](https://github.com/thisisequal)
-
+[thisisequal](https://github.com/thisisequal)
