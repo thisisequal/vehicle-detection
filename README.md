@@ -1,4 +1,4 @@
-\# Vehicle Detection API
+## Vehicle Detection API
 
 
 
@@ -10,7 +10,7 @@ A FastAPI service and web demo that detects vehicles (bicycles, cars, motorcycle
 
 
 
-\## Features
+## Features
 
 
 
@@ -28,7 +28,7 @@ A FastAPI service and web demo that detects vehicles (bicycles, cars, motorcycle
 
 
 
-\## Tech Stack
+## Tech Stack
 
 
 
@@ -36,7 +36,7 @@ Python 3.11, PyTorch (CUDA), Ultralytics YOLOv8, FastAPI, Uvicorn, Pillow, pytes
 
 
 
-\## Quick Start
+## Quick Start
 
 
 
@@ -110,7 +110,7 @@ Then open:
 
 
 
-\## API Example
+## API Example
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/detect" -H "accept: application/json" -F "file=@street.jpg;type=image/jpeg"
